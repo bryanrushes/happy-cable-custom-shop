@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Happy Cable Custom Shop</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -33,7 +34,6 @@ canvas { display: block; width: 100%; aspect-ratio: 4 / 3; touch-action: none; c
 canvas:active { cursor: grabbing; }
 /* the stage's own controls sit on the render: the views at the top left */
 .tools { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; pointer-events: none; }
-@media (max-width: 600px) { .tools .seg button { padding: 5px 7px; font-size: 11px; } .hint { display: none; } .steps button { font-size: 11px; } }
 .tools .seg { pointer-events: auto; background: rgba(14,15,17,.92); box-shadow: 0 6px 18px -8px rgba(0,0,0,.5); }
 .hint { position: absolute; left: 12px; bottom: 10px; color: rgba(20,20,22,.55); font-size: 11px; pointer-events: none; }
 /* the panel: steps, the step, the total */
@@ -109,6 +109,14 @@ input::placeholder { color: var(--ink-3); }
 .eadd { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { .sw, .card, .key { transition: none; }
   .sw[aria-pressed="true"], .card[aria-pressed="true"], .sw:active, .card:active, .key:active { transform: none; filter: brightness(1.25); } }
+/* a phone: one column, nothing cut or left alone on a row, and the total and Continue always in reach at the bottom */
+@media (max-width: 600px) {
+  .tools .seg button { padding: 5px 7px; font-size: 11px; } .hint { display: none; } .code { display: none; }
+  .steps { margin: 10px 8px 0; padding: 4px; } .steps button { font-size: 11px; padding: 7px 0; }
+  .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); gap: 4px; } .chips button { padding: 6px 0; }
+  .panel, .step { overflow: visible; }
+  .foot { position: sticky; bottom: 0; z-index: 2; background: #111214; border-radius: 0 0 14px 14px; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+}
 </style>
 <main>
   <header><h1>Happy Cable Custom Shop</h1><span class="code" id="codeTop"></span></header>
@@ -8432,7 +8440,7 @@ function zoomTo(nd, x, y) {
 }
 cv.addEventListener("contextmenu", (e) => e.preventDefault());
 cv.addEventListener("pointerdown", (e) => {
-  if (!ctl) return; cv.setPointerCapture(e.pointerId); touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (!ctl) return; try { cv.setPointerCapture(e.pointerId); } catch {}   /* a pointer the browser no longer tracks can't be captured: turn anyway */ touches.set(e.pointerId, [e.clientX, e.clientY]);
   if (touches.size === 2) { const [a, b] = [...touches.values()]; drag = null; pinch = { span: Math.hypot(a[0] - b[0], a[1] - b[1]), dist, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; }
   handsOn(0.018); drag = { x: e.clientX, y: e.clientY, yaw, pitch, pan: e.button === 2 || e.shiftKey }; cv.style.cursor = drag.pan ? "move" : "grabbing";
 });
