@@ -8335,7 +8335,9 @@ const findIn = (list, id) => list.find((x) => x.id === id);
 const cv = $("c");
 let ctl = null, yaw = 0.12, pitch = 0.72, dist = 1.72, sent = {};
 // at most 1.5 pixels per point: on a retina screen 2× drew 3 million pixels a frame and a drag hitched; 1.5× keeps it smooth
-function sizeCanvas() { const r = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(cv.clientWidth * r), h = Math.round(w * 3 / 4); cv.width = w; cv.height = h; if (ctl) ctl.size(w, h); }
+/* the screen's own sharpness (a phone is 3 pixels a point; the old 1.5 cap was for the path trace, now off), up to
+   2,400 pixels across so a large monitor doesn't draw more than it shows */
+function sizeCanvas() { const r = Math.min(devicePixelRatio || 1, 3, 2400 / Math.max(1, cv.clientWidth)), w = Math.round(cv.clientWidth * r), h = Math.round(w * 3 / 4); cv.width = w; cv.height = h; if (ctl) ctl.size(w, h); }
 const shell = (end) => { const f = findIn(P.finishes, end === "a" ? b.finA : b.finB) || STOCK[0];
   return { hex: f.hex, finish: f.stock ? "satin" : coat[end], metallic: !!f.metallic }; };
 const plugType = (id) => findIn(PARTS.connectors, id)?.type === "right" ? "right" : "straight";
