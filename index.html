@@ -8580,10 +8580,11 @@ function drawPlugs(box) {
     name: x.name.replace("Neutrik ", ""), sub: delta(priceIf(set("conn", x.id))), on: x.id === b[E], pick: () => change(set("conn", x.id)) })))));
   const f = findIn(P.finishes, b[fin]);
   const each = ends === "both" ? " each" : "";
-  box.append(el("section", {}, head("Shell", f ? `${f.name}${f.stock ? "" : " · " + money(CERAKOTE_PRICE) + each}` : ""),
-    swatches([...STOCK, ...on(catalog.cerakote)], b[fin], (o) => change(set("fin", o.id)))));
+  /* the finish above the colours: under the Cerakote swatches it was out of sight (Bryan, Nov 30: "where are the options") */
   if (f && !f.stock) box.append(el("section", {}, head("Finish", on(catalog.finish).find((x) => x.id === coat[E])?.name),
     chips(on(catalog.finish).map((x) => ({ name: x.name, on: x.id === coat[E], pick: async () => { if (ends === "both") coat = { a: x.id, b: x.id }; else coat[E] = x.id; draw(); await sync(); } })))));
+  box.append(el("section", {}, head("Shell", f ? `${f.name}${f.stock ? "" : " · " + money(CERAKOTE_PRICE) + each}` : ""),
+    swatches([...STOCK, ...on(catalog.cerakote)], b[fin], (o) => change(set("fin", o.id)))));
 }
 function drawSleeve(box) {
   const j = findIn(P.jackets, b.jacket);
